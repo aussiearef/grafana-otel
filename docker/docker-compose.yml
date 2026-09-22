@@ -1,0 +1,311 @@
+services:
+  # ------------------------------------------------------
+  # Microservices Stack (OpenTelemetry Python Services)
+  # ------------------------------------------------------
+  storefront:
+    image: docker.io/aussiearef/grafana-otel:storefront
+    container_name: storefront
+    ports:
+      - "8000:8000"
+    environment:
+      - OTEL_TRACES_EXPORTER=otlp
+      - OTEL_METRICS_EXPORTER=otlp
+      - OTEL_LOGS_EXPORTER=otlp
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4317
+      - OTEL_EXPORTER_OTLP_INSECURE=true
+      - OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true
+    networks:
+      - monitoring
+    depends_on:
+      - order-service
+      - alloy
+
+  order-service:
+    image: docker.io/aussiearef/grafana-otel:order
+    container_name: order-service
+    ports:
+      - "8001:8001"
+    environment:
+      - OTEL_TRACES_EXPORTER=otlp
+      - OTEL_METRICS_EXPORTER=otlp
+      - OTEL_LOGS_EXPORTER=otlp
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4317
+      - OTEL_EXPORTER_OTLP_INSECURE=true
+      - OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true
+    networks:
+      - monitoring
+    depends_on:
+      - payment-service
+      - alloy
+
+  payment-service:
+    image: docker.io/aussiearef/grafana-otel:payment
+    container_name: payment-service
+    ports:
+      - "8002:8002"
+    environment:
+      - OTEL_TRACES_EXPORTER=otlp
+      - OTEL_METRICS_EXPORTER=otlp
+      - OTEL_LOGS_EXPORTER=otlp
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4317
+      - OTEL_EXPORTER_OTLP_INSECURE=true
+      - OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true
+    networks:
+      - monitoring
+    depends_on:
+      - alloy
+
+  # Traffic Stimulator Container
+  stimulator:
+    image: alpine/curl:latest
+    container_name: stimulator
+    restart: always
+    networks:
+      - monitoring
+    depends_on:
+      - storefront
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          curl -sSf "http://storefront:8000/checkout" > /dev/null 2>&1 || true
+          curl -sSf "http://storefront:8000/checkout?fail=true" > /dev/null 2>&1 || true
+          sleep 3
+        done
+
+  # ------------------------------------------------------
+  # Telemetry Pipeline Engine
+  # ------------------------------------------------------
+  alloy:
+    image: docker.io/grafana/alloy:latest
+    container_name: alloy
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    configs:
+      - source: alloy_config
+        target: /etc/alloy/config.alloy
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+      - "12345:12345" # Alloy UI
+    networks:
+      - monitoring
+
+  # ------------------------------------------------------
+  # Observability Backends
+  # ------------------------------------------------------
+  prometheus:
+    image: docker.io/prom/prometheus:latest
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-remote-write-receiver
+      - --enable-feature=otlp-write-receive
+    configs:
+      - source: prometheus_config
+        target: /etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    volumes:
+      - prometheus_data:/prometheus
+    networks:
+      - monitoring
+
+  mimir:
+    image: docker.io/grafana/mimir:latest
+    container_name: mimir
+    command: ["-config.file=/etc/mimir/config.yaml"]
+    configs:
+      - source: mimir_config
+        target: /etc/mimir/config.yaml
+    ports:
+      - "9009:9009"
+    volumes:
+      - mimir_data:/var/mimir
+    networks:
+      - monitoring
+
+  loki:
+    image: docker.io/grafana/loki:latest
+    container_name: loki
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    ports:
+      - "3100:3100"
+    volumes:
+      - loki_data:/loki
+    networks:
+      - monitoring
+
+  tempo:
+    image: docker.io/grafana/tempo:latest
+    container_name: tempo
+    command: ["-config.file=/etc/tempo.yaml"]
+    configs:
+      - source: tempo_config
+        target: /etc/tempo.yaml
+    ports:
+      - "3200:3200"
+    volumes:
+      - tempo_data:/var/tempo
+    networks:
+      - monitoring
+
+  # ------------------------------------------------------
+  # Visualization Engine
+  # ------------------------------------------------------
+  grafana:
+    image: docker.io/grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    configs:
+      - source: grafana_datasources
+        target: /etc/grafana/provisioning/datasources/datasources.yaml
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - monitoring
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+      - mimir
+
+networks:
+  monitoring:
+    driver: bridge
+
+volumes:
+  prometheus_data:
+  mimir_data:
+  loki_data:
+  tempo_data:
+  grafana_data:
+
+# ------------------------------------------------------
+# Embedded Configurations
+# ------------------------------------------------------
+configs:
+  alloy_config:
+    content: |
+      otelcol.receiver.otlp "default" {
+        grpc { endpoint = "0.0.0.0:4317" }
+        http { endpoint = "0.0.0.0:4318" }
+
+        output {
+          traces  = [otelcol.exporter.otlp.tempo.input, otelcol.connector.servicegraph.tempo_service_graph.input]
+          metrics = [otelcol.exporter.prometheus.prom.input]
+          logs    = [otelcol.exporter.loki.loki.input]
+        }
+      }
+
+      otelcol.connector.servicegraph "tempo_service_graph" {
+        dimensions = ["http.method", "http.status_code"]
+
+        output {
+          metrics = [otelcol.exporter.prometheus.prom.input]
+        }
+      }
+
+      otelcol.exporter.prometheus "prom" {
+        forward_to = [prometheus.remote_write.mimir_and_prom.receiver]
+      }
+
+      prometheus.remote_write "mimir_and_prom" {
+        endpoint { url = "http://prometheus:9090/api/v1/write" }
+        endpoint { url = "http://mimir:9009/api/v1/push" }
+      }
+
+      otelcol.exporter.otlp "tempo" {
+        client {
+          endpoint = "tempo:4317"
+          tls { insecure = true }
+        }
+      }
+
+      otelcol.exporter.loki "loki" {
+        forward_to = [loki.write.loki_endpoint.receiver]
+      }
+
+      loki.write "loki_endpoint" {
+        endpoint { url = "http://loki:3100/loki/api/v1/push" }
+      }
+
+  prometheus_config:
+    content: |
+      global:
+        scrape_interval: 5s
+        evaluation_interval: 5s
+
+  mimir_config:
+    content: |
+      multitenancy_enabled: false
+      blocks_storage:
+        backend: filesystem
+        filesystem:
+          dir: /var/mimir/data
+      compactor:
+        data_dir: /var/mimir/compactor
+
+  tempo_config:
+    content: |
+      stream_over_http_enabled: true
+
+      server:
+        http_listen_port: 3200
+
+      distributor:
+        receivers:
+          otlp:
+            protocols:
+              grpc:
+                endpoint: 0.0.0.0:4317
+
+      metrics_generator:
+        registry:
+          external_labels:
+            source: tempo
+        storage:
+          path: /var/tempo/generator/wal
+          remote_write:
+            - url: http://prometheus:9090/api/v1/write
+
+      storage:
+        trace:
+          backend: local
+          local:
+            path: /var/tempo/traces
+          wal:
+            path: /var/tempo/wal
+  
+  grafana_datasources:
+    content: |
+      apiVersion: 1
+
+      datasources:
+        - name: Prometheus
+          type: prometheus
+          access: proxy
+          url: http://prometheus:9090
+          isDefault: true
+
+        - name: Mimir
+          type: prometheus
+          access: proxy
+          url: http://mimir:9009/prometheus
+
+        - name: Loki
+          type: loki
+          access: proxy
+          url: http://loki:3100
+
+        - name: Tempo
+          type: tempo
+          access: proxy
+          url: http://tempo:3200

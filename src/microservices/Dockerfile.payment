@@ -1,0 +1,21 @@
+FROM python
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir \
+    fastapi \
+    uvicorn \
+    requests \
+    opentelemetry-distro \
+    opentelemetry-exporter-otlp
+
+# Automatically install OTel instrumentation plugins
+RUN opentelemetry-bootstrap -a install
+
+COPY payment_service.py .
+
+EXPOSE 8002
+
+CMD ["opentelemetry-instrument", \
+     "--service_name", "payment-service", \
+     "uvicorn", "payment_service:app", "--host", "0.0.0.0", "--port", "8002"]

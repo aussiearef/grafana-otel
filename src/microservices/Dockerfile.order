@@ -1,0 +1,21 @@
+FROM python
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir \
+    fastapi \
+    uvicorn \
+    requests \
+    opentelemetry-distro \
+    opentelemetry-exporter-otlp
+
+# Automatically install OTel instrumentation plugins
+RUN opentelemetry-bootstrap -a install
+
+COPY order_service.py .
+
+EXPOSE 8001
+
+CMD ["opentelemetry-instrument", \
+     "--service_name", "order-service", \
+     "uvicorn", "order_service:app", "--host", "0.0.0.0", "--port", "8001"]
