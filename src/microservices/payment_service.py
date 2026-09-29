@@ -29,7 +29,7 @@ payments_failed = meter.create_counter(
 payment_amount = meter.create_counter(
     "payment_amount_total",
     description="Total value of payments processed",
-    unit="AUD"
+    unit="1"
 )
 
 payment_duration = meter.create_histogram(
