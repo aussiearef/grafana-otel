@@ -291,21 +291,43 @@ configs:
       datasources:
         - name: Prometheus
           type: prometheus
+          uid: prometheus
           access: proxy
           url: http://prometheus:9090
           isDefault: true
 
         - name: Mimir
           type: prometheus
+          uid: mimir
           access: proxy
           url: http://mimir:9009/prometheus
 
         - name: Loki
           type: loki
+          uid: loki
           access: proxy
           url: http://loki:3100
 
         - name: Tempo
           type: tempo
+          uid: tempo
           access: proxy
           url: http://tempo:3200
+          jsonData:
+            serviceMap:
+              datasourceUid: 'prometheus'
+            tracesToLogsV2:
+              datasourceUid: 'loki'
+              spanStartTimeShift: '-1h'
+              spanEndTimeShift: '1h'
+              tags: ['job', 'instance', 'pod', 'namespace']
+              filterByTraceID: true
+              filterBySpanID: false
+              customQuery: true
+              query: '{service_name="$${__service.name}"} |= "$${__trace.id}"'
+            tracesToMetrics:
+              datasourceUid: 'prometheus'
+              tags: [{ key: 'service.name', value: 'service' }]
+              queries:
+                - name: 'Latency'
+                  query: 'sum(rate(traces_spanmetrics_latency_bucket{service_name="$${__service.name}"}[5m]))'
