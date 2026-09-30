@@ -31,22 +31,15 @@ I have provided the learners with a "docker-compose" file to launch the Grafana 
 - Mock microservices to generate traces (for Alloy and Tempo)
 
 To launch the stack:
-- Download the [docker-compose file](https://github.com/aussiearef/grafana-udemy/blob/6f36ffd6413015b342a83ce130e5ce04a5e9cd78/docker/docker-compose.yaml)  (or clone the entire repository)
-- Copy the docker-compose file into a folder where the current logged-in user has write access. Do not place docker-compose.yml file in the root directory!
+- Clone the repository
+- In the Terminal (or Command Prompt in Windows) navigate to ./docker folder.
 - run ``` docker compose up -d ```
 - Access http://localhost:3000 to visit Grafana.
 - Prometheus, Loki, and Tempo are added automatically as Grafana Datasources.
-- A sample dashboard is added automatically.
   
-Mock data, including the metrics from the Shoe Hub company, OpenTelemetry metrics, and traces from microservices, is available and can be seen via Drill Down, Explorer or Panels that link to Prometheus and/or Tempo datasources.
+Mock data, including the metrics from the sample microservices, is available and can be seen via Drill Down, Explorer or Panels that link to Prometheus and/or Tempo datasources.
 
 You will not need to do anything other than focus on your learning! If you launch your local Grafana Stack and Prometheus, everything is set up automatically using the provided Docker Compose file.
 
-
-## More Free Courses on YouTube
-
-[![YouTube](https://img.shields.io/badge/YouTube-Subscribe-red?style=flat&logo=youtube)](http://www.youtube.com/@FreeTechnologyLectures)
-
-Subscribe to the Free Technology and Technology Management Courses channel for free lectures about Coding, DevOps, and Technology Management. [Here is the link to the YouTube channel](http://www.youtube.com/@FreeTechnologyLectures).
 
 
