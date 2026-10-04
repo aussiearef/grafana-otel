@@ -8,7 +8,7 @@ logger.setLevel(logging.INFO)
 
 meter = metrics.get_meter("storefront.meter")
 cart_checkouts = meter.create_counter(
-    "cart_checkouts_total",
+    "cart_checkouts",
     description="Total shopping cart checkout attempts",
     unit="1"
 )

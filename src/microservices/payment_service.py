@@ -15,25 +15,25 @@ meter = metrics.get_meter("payment.meter")
 # ------------------------------------------------------
 
 payments_processed = meter.create_counter(
-    "payments_processed_total",
+    "payments_processed",
     description="Total payments processed",
     unit="1"
 )
 
 payments_failed = meter.create_counter(
-    "payments_failed_total",
+    "payments_failed",
     description="Total payments that failed",
     unit="1"
 )
 
 payment_amount = meter.create_counter(
-    "payment_amount_total",
+    "payment_amount",
     description="Total value of payments processed",
     unit="1"
 )
 
 payment_duration = meter.create_histogram(
-    "payment_processing_duration_seconds",
+    "payment_processing_duration",
     description="Time spent processing payments",
     unit="s"
 )

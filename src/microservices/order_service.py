@@ -10,7 +10,7 @@ logger.setLevel(logging.INFO)
 meter = metrics.get_meter("order.meter")
 
 orders_created = meter.create_counter(
-    "orders_created_total",
+    "orders_created",
     description="Total orders created",
     unit="1"
 )

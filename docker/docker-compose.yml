@@ -104,6 +104,7 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
       - --web.enable-remote-write-receiver
       - --enable-feature=otlp-write-receive
+      - --enable-feature=exemplar-storage
     configs:
       - source: prometheus_config
         target: /etc/prometheus/prometheus.yml
@@ -218,7 +219,9 @@ configs:
       }
 
       prometheus.remote_write "mimir_and_prom" {
-        endpoint { url = "http://prometheus:9090/api/v1/write" }
+        endpoint {
+         url = "http://prometheus:9090/api/v1/write" 
+         }
         endpoint { url = "http://mimir:9009/api/v1/push" }
       }
 
