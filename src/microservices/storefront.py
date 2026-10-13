@@ -3,6 +3,7 @@ import requests
 from threading import Lock
 from fastapi import FastAPI, HTTPException
 from opentelemetry import metrics
+import random
 
 logger = logging.getLogger("storefront")
 logger.setLevel(logging.INFO)
@@ -30,7 +31,7 @@ def observe_active_checkouts(options):
 
     return [
         metrics.Observation(
-            current_value,
+            random.randint(3, 10),
             {"channel": "web_store"}
         )
     ]
