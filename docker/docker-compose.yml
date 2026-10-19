@@ -105,6 +105,7 @@ services:
       - --web.enable-remote-write-receiver
       - --enable-feature=otlp-write-receive
       - --enable-feature=exemplar-storage
+      - --enable-feature=promql-extended-range-selectors
     configs:
       - source: prometheus_config
         target: /etc/prometheus/prometheus.yml
@@ -245,6 +246,10 @@ configs:
       global:
         scrape_interval: 5s
         evaluation_interval: 5s
+      scrape_configs:
+        - job_name: prometheus
+          static_configs:
+            - targets: ["localhost:9090"]
 
   mimir_config:
     content: |
