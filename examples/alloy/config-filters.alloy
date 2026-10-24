@@ -1,0 +1,80 @@
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  output {
+    metrics = [otelcol.processor.filter.metrics.input]
+    logs    = [otelcol.exporter.loki.loki.input]
+    traces  = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+// Demo 1: Discard the payment-failure counter before it reaches Prometheus.
+otelcol.processor.filter "metrics" {
+  error_mode = "ignore"
+
+  metric_conditions {
+    context = "metric"
+    conditions = [
+      `name == "payments_failed"`,
+    ]
+  }
+
+  output {
+    metrics = [otelcol.processor.transform.metrics.input]
+  }
+}
+
+// Demos 2 and 3: Add an environment attribute and remove customer_type.
+otelcol.processor.transform "metrics" {
+  error_mode = "ignore"
+
+  metric_statements {
+    context = "datapoint"
+    statements = [
+      `set(attributes["environment"], "development")`,
+      `delete_key(attributes, "customer_type")`,
+    ]
+  }
+
+  output {
+    metrics = [otelcol.exporter.prometheus.default.input]
+  }
+}
+
+// Convert OTLP metrics to Prometheus remote-write samples.
+otelcol.exporter.prometheus "default" {
+  forward_to = [prometheus.remote_write.prometheus.receiver]
+}
+
+prometheus.remote_write "prometheus" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
+}
+
+// Forward OTLP logs to Loki.
+otelcol.exporter.loki "loki" {
+  forward_to = [loki.write.loki_endpoint.receiver]
+}
+
+loki.write "loki_endpoint" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
+
+// Forward OTLP traces to Tempo.
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    tls {
+      insecure = true
+    }
+  }
+}

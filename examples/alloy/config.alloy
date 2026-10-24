@@ -1,0 +1,58 @@
+
+otelcol.receiver.otlp "default" {
+  
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  output {
+    metrics = [otelcol.processor.batch.metrics.input]
+    logs    = [otelcol.processor.batch.logs.input]
+    traces  = [otelcol.processor.batch.traces.input]
+  }
+}
+
+// Metrics processor
+otelcol.processor.batch "metrics" {
+  output {
+    metrics = [otelcol.exporter.prometheus.default.input]
+  }
+}
+
+// Logs processor
+otelcol.processor.batch "logs" {
+  output {
+    logs = [otelcol.exporter.debug.logs.input]
+  }
+}
+
+// Traces processor
+otelcol.processor.batch "traces" {
+  output {
+    traces = [otelcol.exporter.debug.traces.input]
+  }
+}
+
+// Metrics exporter
+otelcol.exporter.prometheus "default" {
+  forward_to = [prometheus.remote_write.default.receiver]
+}
+
+prometheus.remote_write "default" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
+}
+
+// Logs exporter
+otelcol.exporter.debug "logs" {
+  verbosity = "basic"
+}
+
+// Traces exporter
+otelcol.exporter.debug "traces" {
+  verbosity = "basic"
+}

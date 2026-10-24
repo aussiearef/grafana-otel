@@ -215,6 +215,22 @@ configs:
         }
       }
 
+      prometheus.exporter.unix "host" {
+      }
+      prometheus.scrape "host" {
+        targets = prometheus.exporter.unix.host.targets
+
+        scrape_interval = "15s"
+
+        forward_to = [otelcol.receiver.prometheus.host.receiver]
+      }
+
+      otelcol.receiver.prometheus "host" {
+        output {
+          metrics = [otelcol.exporter.prometheus.prom.input]
+        }
+      }
+
       otelcol.exporter.prometheus "prom" {
         forward_to = [prometheus.remote_write.mimir_and_prom.receiver]
       }

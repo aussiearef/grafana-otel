@@ -1,0 +1,26 @@
+prometheus.exporter.unix "host" {  // collects metrics and exposes them via /metrics
+}
+
+prometheus.scrape "host" { // scrapes metrics from /metrics endpoint the Exporter
+  targets = prometheus.exporter.unix.host.targets
+
+  scrape_interval = "15s"
+
+  forward_to = [otelcol.receiver.prometheus.host.receiver]
+}
+
+otelcol.receiver.prometheus "host" { // converts Prometheus metrics to OTLP metrics
+  output {
+    metrics = [otelcol.exporter.otlp.gateway.input]
+  }
+}
+
+otelcol.exporter.otlp "gateway" {
+  client {
+    endpoint = "alloy-gateway:4317" // sends metrics to Gateway's OTLP receiver
+
+    tls {
+      insecure = true
+    }
+  }
+}
