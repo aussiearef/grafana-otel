@@ -35,7 +35,22 @@ payment_amount = meter.create_counter(
 payment_duration = meter.create_histogram(
     "payment_processing_duration",
     description="Time spent processing payments",
-    unit="s"
+    unit="s",
+    aggregation= ExplicitBucketHistogramAggregation(
+        boundaries=[
+            0.025,
+            0.05,
+            0.075,
+            0.1,
+            0.125,
+            0.15,
+            0.2,
+            0.3,
+            0.5,
+            1.0,
+            2.0,
+        ]
+    )
 )
 
 # ------------------------------------------------------
