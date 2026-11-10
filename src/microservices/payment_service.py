@@ -4,9 +4,54 @@ import time
 
 from fastapi import FastAPI, HTTPException
 from opentelemetry import metrics
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.view import (
+    View,
+    ExplicitBucketHistogramAggregation,
+)
+from opentelemetry.sdk.metrics.export import (
+    PeriodicExportingMetricReader,
+)
+from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import (
+    OTLPMetricExporter,
+)
 
 logger = logging.getLogger("payment-service")
 logger.setLevel(logging.INFO)
+
+# ------------------------------------------------------
+# OpenTelemetry Metrics Configuration
+# ------------------------------------------------------
+
+payment_histogram_view = View(
+    instrument_name="payment_processing_duration",
+    aggregation=ExplicitBucketHistogramAggregation(
+        boundaries=[
+            0.025,
+            0.05,
+            0.075,
+            0.1,
+            0.125,
+            0.15,
+            0.2,
+            0.3,
+            0.5,
+            1.0,
+            2.0,
+        ]
+    ),
+)
+
+metric_reader = PeriodicExportingMetricReader(
+    OTLPMetricExporter()
+)
+
+meter_provider = MeterProvider(
+    metric_readers=[metric_reader],
+    views=[payment_histogram_view],
+)
+
+metrics.set_meter_provider(meter_provider)
 
 meter = metrics.get_meter("payment.meter")
 
@@ -35,22 +80,7 @@ payment_amount = meter.create_counter(
 payment_duration = meter.create_histogram(
     "payment_processing_duration",
     description="Time spent processing payments",
-    unit="s",
-    aggregation= ExplicitBucketHistogramAggregation(
-        boundaries=[
-            0.025,
-            0.05,
-            0.075,
-            0.1,
-            0.125,
-            0.15,
-            0.2,
-            0.3,
-            0.5,
-            1.0,
-            2.0,
-        ]
-    )
+    unit="s"
 )
 
 # ------------------------------------------------------
@@ -58,7 +88,6 @@ payment_duration = meter.create_histogram(
 # ------------------------------------------------------
 
 app = FastAPI(title="Payment Service")
-
 
 PAYMENT_METHODS = [
     "credit_card",
