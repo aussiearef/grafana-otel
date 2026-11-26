@@ -14,7 +14,7 @@ services:
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4317
       - OTEL_EXPORTER_OTLP_INSECURE=true
       - OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true
-      - OTEL_METRIC_EXPORT_INTERVAL="15000"
+      - OTEL_METRIC_EXPORT_INTERVAL=15000
     networks:
       - monitoring
     depends_on:
@@ -33,7 +33,7 @@ services:
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4317
       - OTEL_EXPORTER_OTLP_INSECURE=true
       - OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true
-      - OTEL_METRIC_EXPORT_INTERVAL="15000"
+      - OTEL_METRIC_EXPORT_INTERVAL=15000
     networks:
       - monitoring
     depends_on:
@@ -52,7 +52,7 @@ services:
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4317
       - OTEL_EXPORTER_OTLP_INSECURE=true
       - OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true
-      - OTEL_METRIC_EXPORT_INTERVAL="15000"
+      - OTEL_METRIC_EXPORT_INTERVAL=15000
     networks:
       - monitoring
     depends_on:
