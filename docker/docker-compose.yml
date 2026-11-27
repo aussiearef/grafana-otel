@@ -206,7 +206,29 @@ configs:
         output {
           traces  = [otelcol.exporter.otlp.tempo.input, otelcol.connector.servicegraph.tempo_service_graph.input]
           metrics = [otelcol.exporter.prometheus.prom.input]
-          logs    = [otelcol.exporter.loki.loki.input]
+          logs = [otelcol.processor.transform.log_labels.input]
+        }
+      }
+
+      otelcol.processor.transform "log_labels" {
+        error_mode = "ignore"
+
+        log_statements {
+          context = "log"
+
+          statements = [
+            `merge_maps(attributes, ExtractPatterns(body, "card_type=(?P<card_type>[^ ]+)"), "upsert") where IsString(body) and IsMatch(body, "card_type=")`,
+
+            `merge_maps(attributes, ExtractPatterns(body, "method=(?P<payment_method>[^ ]+)"), "upsert") where IsString(body) and IsMatch(body, "method=")`,
+
+            `merge_maps(attributes, ExtractPatterns(body, "gateway=(?P<gateway>[^ ]+)"), "upsert") where IsString(body) and IsMatch(body, "gateway=")`,
+
+            `set(attributes["loki.attribute.labels"], "card_type, payment_method, gateway")`,
+          ]
+        }
+
+        output {
+          logs = [otelcol.exporter.loki.loki.input]
         }
       }
 
