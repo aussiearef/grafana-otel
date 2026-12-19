@@ -136,7 +136,10 @@ services:
   loki:
     image: docker.io/grafana/loki:latest
     container_name: loki
-    command: ["-config.file=/etc/loki/local-config.yaml"]
+    command: ["-config.file=/etc/loki/config.yaml"]
+    configs:
+      - source: loki_config
+        target: /etc/loki/config.yaml
     ports:
       - "3100:3100"
     volumes:
@@ -169,6 +172,11 @@ services:
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SMTP_ENABLED=true
+      - GF_SMTP_HOST=mailpit:1025
+      - GF_SMTP_FROM_ADDRESS=grafana@example.com
+      - GF_SMTP_FROM_NAME=Grafana Alerting
+      - GF_SMTP_STARTTLS_POLICY=NoStartTLS
     configs:
       - source: grafana_datasources
         target: /etc/grafana/provisioning/datasources/datasources.yaml
@@ -181,7 +189,14 @@ services:
       - loki
       - tempo
       - mimir
-
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+    restart: unless-stopped
+    networks:
+      - monitoring
+    
 networks:
   monitoring:
     driver: bridge
@@ -281,7 +296,6 @@ configs:
       loki.write "loki_endpoint" {
         endpoint { url = "http://loki:3100/loki/api/v1/push" }
       }
-
   prometheus_config:
     content: |
       global:
@@ -291,7 +305,48 @@ configs:
         - job_name: prometheus
           static_configs:
             - targets: ["localhost:9090"]
+  loki_config:
+    content: |
+      auth_enabled: false
 
+      server:
+        http_listen_port: 3100
+        grpc_listen_port: 9095
+
+      common:
+        instance_addr: 127.0.0.1
+        path_prefix: /loki
+        storage:
+          filesystem:
+            chunks_directory: /loki/chunks
+            rules_directory: /loki/rules
+        replication_factor: 1
+        ring:
+          kvstore:
+            store: inmemory
+
+      schema_config:
+        configs:
+          - from: 2024-01-01
+            store: tsdb
+            object_store: filesystem
+            schema: v13
+            index:
+              prefix: index_
+              period: 24h
+
+      compactor:
+        working_directory: /loki/compactor
+        retention_enabled: true
+        delete_request_store: filesystem
+
+      limits_config:
+        retention_period: 168h
+        allow_structured_metadata: true
+        volume_enabled: true
+
+      pattern_ingester:
+        enabled: true
   mimir_config:
     content: |
       multitenancy_enabled: false
