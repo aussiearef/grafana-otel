@@ -238,12 +238,11 @@ configs:
 
             `merge_maps(attributes, ExtractPatterns(body, "gateway=(?P<gateway>[^ ]+)"), "upsert") where IsString(body) and IsMatch(body, "gateway=")`,
 
-            `set(attributes["loki.attribute.labels"], "card_type, payment_method, gateway")`,
           ]
         }
 
         output {
-          logs = [otelcol.exporter.loki.loki.input]
+          logs = [otelcol.exporter.otlphttp.loki.input]
         }
       }
 
@@ -289,12 +288,10 @@ configs:
         }
       }
 
-      otelcol.exporter.loki "loki" {
-        forward_to = [loki.write.loki_endpoint.receiver]
-      }
-
-      loki.write "loki_endpoint" {
-        endpoint { url = "http://loki:3100/loki/api/v1/push" }
+      otelcol.exporter.otlphttp "loki" {
+        client {
+          endpoint = "http://loki:3100/otlp"
+        }
       }
   prometheus_config:
     content: |
@@ -425,10 +422,10 @@ configs:
               spanStartTimeShift: '-1h'
               spanEndTimeShift: '1h'
               tags: ['job', 'instance', 'pod', 'namespace']
-              filterByTraceID: true
+              filterByTraceID: false
               filterBySpanID: false
               customQuery: true
-              query: '{service_name="$${__service.name}"} |= "$${__trace.id}"'
+              query: '{service_name="$${__service.name}"} | trace_id="$${__trace.id}"'
             tracesToMetrics:
               datasourceUid: 'prometheus'
               tags: [{ key: 'service.name', value: 'service' }]
