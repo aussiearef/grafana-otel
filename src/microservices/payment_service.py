@@ -3,7 +3,8 @@ import random
 import time
 
 from fastapi import FastAPI, HTTPException
-from opentelemetry import metrics
+from opentelemetry import metrics, trace
+from opentelemetry.trace import Status, StatusCode
 from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.view import (
     View,
@@ -18,6 +19,12 @@ from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import (
 
 logger = logging.getLogger("payment-service")
 logger.setLevel(logging.INFO)
+
+# ------------------------------------------------------
+# OpenTelemetry Tracing
+# ------------------------------------------------------
+
+tracer = trace.get_tracer("payment.tracer")
 
 # ------------------------------------------------------
 # OpenTelemetry Metrics Configuration
@@ -145,10 +152,47 @@ def process_payment(fail: bool = False):
         "customer_type": customer_type,
     }
 
-    # Simulate processing delay
-    start_time = time.perf_counter()
+    # --------------------------------------------------
+    # Custom payment processing span
+    # --------------------------------------------------
 
-    time.sleep(random.uniform(0.05, 0.15))
+    with tracer.start_as_current_span(
+        "payment.processing"
+    ) as span:
+
+        span.set_attribute("payment.method", payment_method)
+        span.set_attribute("payment.card_type", card_type)
+        span.set_attribute("payment.gateway", gateway)
+        span.set_attribute("payment.currency", currency)
+        span.set_attribute("payment.amount", amount)
+        span.set_attribute("customer.type", customer_type)
+
+        # Simulate processing delay
+        start_time = time.perf_counter()
+
+        time.sleep(random.uniform(0.05, 0.15))
+
+        # Record payment outcome in the span
+        if fail:
+            span.set_attribute("payment.status", "declined")
+            span.set_attribute(
+                "payment.failure_reason",
+                "insufficient_funds"
+            )
+
+            span.add_event("Payment declined")
+
+            span.set_status(
+                Status(
+                    StatusCode.ERROR,
+                    "Transaction declined"
+                )
+            )
+
+        else:
+            span.set_attribute("payment.status", "approved")
+
+            span.add_event("Payment approved")
 
     # --------------------------------------------------
     # Failed payment
