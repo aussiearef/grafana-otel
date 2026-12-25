@@ -1,0 +1,13 @@
+multitenancy_enabled: true
+
+server:
+  http_listen_port: 8080
+  grpc_listen_port: 9095
+
+blocks_storage:
+  backend: s3
+  s3:
+    bucket_name: grafana-mimir-blocks
+    endpoint: s3.ap-southeast-2.amazonaws.com
+    region: ap-southeast-2
+    insecure: false
