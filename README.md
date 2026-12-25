@@ -1,45 +1,147 @@
+
 <!--
-  Title: Online Course: Grafana, Prometheus, Tempo and Loki from Beginner to Advanced
-  Description: A comprehensive online course about Grafana, Alloy, Tempo, Prometheus and Loki
+  Title: Mastering Observability with Grafana, OpenTelemetry, and Prometheus
+  Description: A comprehensive, hands-on course on modern enterprise observability, distributed systems, and AI observability.
   Author: Aref Karimi
-  -->
-  
-# Modern Observability with Grafana Stack, OpenTelemetry and Prometheus
-## Learn Grafana, Prometheus, Loki, Alloy, and Tempo and become an expert!
+-->
 
-![Grafana](https://img-c.udemycdn.com/course/750x422/1473698_386a_16.jpg)
+# Mastering Observability with Grafana, OpenTelemetry, and Prometheus
 
-This repository belongs to Grafana from Beginner to Advanced [](https://www.udemy.com/course/grafana-graphite-and-statsd-visualize-metrics/?referralCode=F9360D03CB430529BEAD)
+Build a modern, enterprise-grade observability platform using Grafana, OpenTelemetry, Prometheus, Alloy, Loki, Tempo and Mimir.
 
-The course covers the installation and use of Grafana, Prometheus, Loki, and Tempo using their Open-Source (OSS) versions.. It also includes integrations with various databases such as InfluxDB, MySQL, Elasticsearch, SQL Server, and Prometheus.
+[![Grafana Course](https://img-c.udemycdn.com/course/750x422/1473698_386a_16.jpg)](https://www.udemy.com/course/grafana-graphite-and-statsd-visualize-metrics/?referralCode=F9360D03CB430529BEAD)
 
-## Microservices for Opentelemetry
+This repository contains the source code, configurations and practical learning resources for the Udemy course [Mastering Observability with Grafana, OpenTelemetry, and Prometheus](https://www.udemy.com/course/grafana-graphite-and-statsd-visualize-metrics/?referralCode=F9360D03CB430529BEAD) by Aref Karimi.
 
-The code and binary files of the Microservice(s) demonstrating how OpenTelemetry signals are produced and pushed to Grafana Alloy are located in the Microservices folder (i.e., Microservices/OrderService). The code is written in C# and .NET, but you don't need to know any coding.
+This third generation of the course has been completely redesigned around modern enterprise architecture principles, with OpenTelemetry at the foundation of an integrated observability platform.
 
-You don't need to compile the code; you can download the binary files from the Microservices/releases/* folder. These binary files assume that Grafana Alloy is available locally. To change its address, open the appSettings.json file and update the URL accordingly.
+## What You Will Learn
 
-## Setup Full Grafana Stack and Prometheus Locally, in Seconds!
+- Modern observability architecture and telemetry signals
+- Application instrumentation with OpenTelemetry
+- Telemetry collection and processing with Grafana Alloy
+- Metrics collection and querying with Prometheus and PromQL
+- Dashboard design and telemetry exploration with Grafana
+- Centralised alerting, notification routing and alerting as code
+- Log aggregation and querying with Grafana Loki and LogQL
+- Distributed tracing with Grafana Tempo and TraceQL
+- Service graphs and correlation of metrics, logs and traces
+- Scalable, multi-tenant metrics storage with Grafana Mimir
+- Cloud object storage using AWS S3
+- Distributed deployment using Kubernetes and Helm
+- Grafana administration, access management and single sign-on
+- AI observability and AI-powered observability
 
-I have provided the learners with a "docker-compose" file to launch the Grafana Stack and Prometheus locally using Docker Desktop. After the launch, you will have access to:
-- Grafana
-- ShowHub mock data generator
-- Prometheus
-- Grafana Loki
-- Grafana Tempo
-- Grafana Alloy
-- Mock microservices to generate traces (for Alloy and Tempo)
+## Observability Architecture
 
-To launch the stack:
-- Clone the repository
-- In the Terminal (or Command Prompt in Windows) navigate to ./docker folder.
-- run ``` docker compose up -d ```
-- Access http://localhost:3000 to visit Grafana.
-- Prometheus, Loki, and Tempo are added automatically as Grafana Datasources.
-  
-Mock data, including the metrics from the sample microservices, is available and can be seen via Drill Down, Explorer or Panels that link to Prometheus and/or Tempo datasources.
+The learning environment integrates the following open-source technologies:
 
-You will not need to do anything other than focus on your learning! If you launch your local Grafana Stack and Prometheus, everything is set up automatically using the provided Docker Compose file.
+| Technology | Purpose |
+|---|---|
+| OpenTelemetry | Application instrumentation and telemetry generation |
+| Grafana Alloy | Telemetry collection, processing and forwarding |
+| Prometheus | Metrics collection, storage and querying |
+| Grafana Loki | Log aggregation and querying |
+| Grafana Tempo | Distributed trace storage and querying |
+| Grafana Mimir | Scalable, multi-tenant metrics storage |
+| Grafana | Visualisation, telemetry exploration and centralised alerting |
 
+## Distributed E-Commerce Application
 
+Rather than relying on disconnected examples, the course uses a distributed e-commerce application that continuously generates realistic observability signals.
 
+The application consists of three interconnected microservices:
+
+- **Storefront:** Handles customer checkout requests.
+- **Order Service:** Processes customer orders.
+- **Payment Service:** Processes payment transactions and simulates payment failures.
+
+The microservices are implemented in Python using FastAPI and instrumented with OpenTelemetry to generate metrics, logs and distributed traces.
+
+A traffic simulator continuously generates application requests, including successful transactions and simulated failures, providing a realistic environment for monitoring, troubleshooting and incident investigation.
+
+The microservice source code is available in the `src/microservices` directory.
+
+No programming experience is required to launch the learning environment.
+
+## Getting Started
+
+The entire core observability environment can be deployed locally using Docker Compose. There is no need to install or configure each observability component individually.
+
+### Prerequisites
+
+- Git
+- Docker Engine or Docker Desktop
+- Docker Compose V2
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/aussiearef/grafana-otel.git
+cd grafana-otel/docker
+```
+
+### Launch the Observability Stack
+
+```bash
+docker compose up -d
+```
+
+Check the status of the containers:
+
+```bash
+docker compose ps
+```
+
+Allow the services sufficient time to initialise and generate telemetry.
+
+### Access Grafana
+
+Open the following URL in your browser:
+
+http://localhost:3000
+
+Default credentials for the local learning environment:
+
+- Username: `admin`
+- Password: `admin`
+
+Grafana data sources are automatically provisioned as part of the deployment.
+
+Once the environment is running, you can explore application metrics, logs and traces using Grafana Explore, Drilldown and dashboards.
+
+### Stop the Environment
+
+```bash
+docker compose down
+```
+
+## AI and Observability
+
+The course explores artificial intelligence from two complementary perspectives.
+
+### AI Observability
+
+Learn how to monitor AI applications and workloads, including token consumption, inference costs, response times and operational performance.
+
+### AI-Powered Observability
+
+Explore how artificial intelligence can assist observability engineers with anomaly detection, incident investigation and root cause analysis.
+
+## Learning Environment
+
+The Docker Compose environment is designed specifically for hands-on learning. Advanced topics extend the core environment to cover cloud object storage, distributed deployments, Kubernetes and enterprise administration.
+
+The local configuration is intended for educational purposes and should not be used unchanged in production environments. Production deployments require appropriate security controls, authentication, resource allocation, persistent storage and high-availability configurations.
+
+## About the Instructor
+
+Aref Karimi is an Enterprise Architecture Lead with over 15 years of technology experience. He holds a Master's degree in Computer Engineering and an Executive Master's degree in Technology Management from the University of Technology Sydney (UTS).
+
+This course represents the third generation of his bestselling Grafana course on Udemy, originally launched in 2018.
+
+## Enrol in the Course
+
+Learn how to architect, deploy and operate an integrated observability platform for traditional applications, distributed systems and modern AI workloads.
+
+[Mastering Observability with Grafana, OpenTelemetry, and Prometheus on Udemy](https://www.udemy.com/course/grafana-graphite-and-statsd-visualize-metrics/?referralCode=F9360D03CB430529BEAD)
