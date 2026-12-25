@@ -144,4 +144,4 @@ This course represents the third generation of his bestselling Grafana course on
 
 Learn how to architect, deploy and operate an integrated observability platform for traditional applications, distributed systems and modern AI workloads.
 
-[Mastering Observability with Grafana, OpenTelemetry, and Prometheus on Udemy](https://www.udemy.com/course/grafana-graphite-and-statsd-visualize-metrics/?referralCode=F9360D03CB430529BEAD)
+[Mastering Observability with Grafana, OpenTelemetry, and Prometheus on Udemy](https://www.udemy.com/course/grafana-prometheus-loki-alloy-tempo/?referralCode=F9360D03CB430529BEAD)
