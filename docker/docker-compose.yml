@@ -347,6 +347,8 @@ configs:
   mimir_config:
     content: |
       multitenancy_enabled: false
+      server:
+        http_listen_port: 9009
       blocks_storage:
         backend: filesystem
         filesystem:
