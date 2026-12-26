@@ -76,6 +76,20 @@ services:
           sleep 3
         done
 
+  ai-observability:
+    image: grafana-otel-ai-observability:latest
+    container_name: ai-observability
+    ports:
+      - "8003:8080"
+    environment:
+      - OTEL_SERVICE_NAME=ai-observability
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_METRIC_EXPORT_INTERVAL=15000
+    networks:
+      - monitoring
+    depends_on:
+      - alloy
   # ------------------------------------------------------
   # Telemetry Pipeline Engine
   # ------------------------------------------------------

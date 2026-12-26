@@ -22,3 +22,9 @@ docker buildx build \
   -f Dockerfile.payment \
   -t aussiearef/grafana-otel:payment \
   --push .
+
+  docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  -f Dockerfile \
+  -t aussiearef/grafana-otel:ai-observability \
+  --push .
