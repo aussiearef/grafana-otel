@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+  --color-midnight: #0a0d13;
+  --color-panel: #11151d;
+  --color-well: #0c1017;
+  --color-raised: #1a202b;
+  --color-line: #232a37;
+  --color-line-strong: #647087;
+  --color-ink: #eef1f6;
+  --color-ink-2: #b4bccb;
+  --color-ink-3: #8f99ab;
+  --color-ember: #ff8a33;
+  --color-good: #4cc38a;
+  --color-warn: #f2b84b;
+  --color-bad: #ff7b72;
+
+  /* Data marks: validated for contrast and colour-blind separation on --color-panel. */
+  --color-mark-input: #4f86e0;
+  --color-mark-output: #e8711a;
+  --color-mark-reasoning: #9a6be0;
+  --color-mark-wait: #56627a;
+
+  --animate-rise: rise 0.35s ease-out both;
+  --animate-token: token 1.5s ease-in-out infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+  }
+  @keyframes token {
+    0%, 100% { opacity: 0.18; }
+    40% { opacity: 1; }
+  }
+}
+
+/* The whole interface scales with the window, so text stays readable in QHD recordings. */
+html {
+  font-size: clamp(16px, calc(16px + (100vw - 1440px) * 0.0031), 21px);
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(60rem 28rem at 82% -12rem, rgb(255 138 51 / 0.13), transparent 70%),
+    radial-gradient(50rem 30rem at 0% 0%, rgb(57 135 229 / 0.07), transparent 70%),
+    var(--color-midnight);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button:not(:disabled), select { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .panel {
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: linear-gradient(180deg, #141924, var(--color-panel) 9rem);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1.25rem 2.5rem -1.5rem rgb(0 0 0 / 0.7);
+  }
+  .field {
+    width: 100%;
+    height: 2.875rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.625rem;
+    background: var(--color-well);
+    color: var(--color-ink);
+    transition: border-color 0.15s;
+  }
+  .field:hover { border-color: var(--color-ink-3); }
+  .icon-button {
+    display: grid;
+    place-items: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    border-radius: 0.5rem;
+    color: var(--color-ink-2);
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .icon-button:hover:not(:disabled) { background: var(--color-raised); color: var(--color-ink); }
+  .icon-button:disabled { opacity: 0.35; }
+}
+
+/* Rendered Markdown */
+.answer { font-size: 1.0625rem; line-height: 1.7; color: #dde2ea; overflow-wrap: anywhere; }
+.answer > * + * { margin-top: 0.9rem; }
+.answer :is(h1, h2, h3, h4) { font-size: 1.1875rem; font-weight: 600; color: var(--color-ink); margin-top: 1.4rem; }
+.answer > :first-child { margin-top: 0; }
+.answer strong { font-weight: 600; color: var(--color-ink); }
+.answer :is(ul, ol) { padding-left: 1.35rem; }
+.answer ul { list-style: disc; }
+.answer ol { list-style: decimal; }
+.answer li + li { margin-top: 0.35rem; }
+.answer li::marker { color: var(--color-ember); }
+.answer a { color: var(--color-ember); text-decoration: underline; }
+.answer hr { border-color: var(--color-line); }
+.answer code { font-family: var(--font-mono); font-size: 0.9em; background: var(--color-raised); padding: 0.1em 0.35em; border-radius: 0.3rem; }
+.answer pre { overflow-x: auto; background: var(--color-well); padding: 0.9rem 1rem; border-radius: 0.6rem; }
+.answer pre code { background: none; padding: 0; }
+.answer table { width: auto; min-width: min(24rem, 100%); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.answer :is(th, td) { padding: 0.45rem 1.25rem 0.45rem 0; border-bottom: 1px solid var(--color-line); text-align: left; }
+.answer :is(th, td):last-child { padding-right: 0; }
+.answer th { font-weight: 500; color: var(--color-ink-3); }
+.answer [style*="right"] { text-align: right; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}

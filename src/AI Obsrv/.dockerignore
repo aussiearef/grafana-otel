@@ -1,0 +1,18 @@
+# Allow only what the image needs.
+*
+!backend/requirements.txt
+!backend/requirements-dev.txt
+!backend/pytest.ini
+!backend/app
+!backend/tests
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/public
+!frontend/src
+!frontend/tests
+**/__pycache__
+**/.DS_Store
+**/.env*

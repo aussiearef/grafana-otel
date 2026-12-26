@@ -1,0 +1,24 @@
+# PROPOSED service definition, for review. The existing docker/docker-compose.yml is unchanged.
+#
+# Option A: copy the `ai-observability` service into docker/docker-compose.yml.
+# Option B: keep this file separate and overlay it, from the repository root:
+#
+#   docker compose -f docker/docker-compose.yml -f "src/AI Obsrv/docker-compose.proposed.yml" \
+#     up -d --no-deps ai-observability
+#
+# --no-deps leaves the running observability containers untouched.
+services:
+  ai-observability:
+    image: grafana-otel-ai-observability:latest
+    container_name: ai-observability
+    ports:
+      - "8080:8080"
+    environment:
+      - OTEL_SERVICE_NAME=ai-observability
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_METRIC_EXPORT_INTERVAL=15000
+    networks:
+      - monitoring
+    depends_on:
+      - alloy
