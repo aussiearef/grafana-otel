@@ -355,6 +355,12 @@ configs:
           dir: /var/mimir/data
       compactor:
         data_dir: /var/mimir/compactor
+      ingester:
+        ring:
+          replication_factor: 1
+      store_gateway:
+        sharding_ring:
+          replication_factor: 1
 
   tempo_config:
     content: |
